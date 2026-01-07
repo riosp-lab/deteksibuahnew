@@ -318,10 +318,11 @@ def main():
             try:
                 # Coba gunakan objek PIL terlebih dahulu
                 image = Image.open(io.BytesIO(st.session_state.uploaded_image_bytes))
-                st.image(image, use_container_width=True)
+                # Jangan gunakan argumen use_container_width agar kompatibel dengan versi Streamlit lama/berbeda
+                st.image(image)
             except TypeError:
                 # Jika ada TypeError (mis. perbedaan versi Streamlit), fallback ke bytes langsung
-                st.image(st.session_state.uploaded_image_bytes, use_container_width=True)
+                st.image(st.session_state.uploaded_image_bytes)
             except Exception:
                 # Jika tetap gagal, minimal tampilkan info ke pengguna
                 st.info("Gambar berhasil diupload, namun preview tidak bisa ditampilkan di environment ini.")
