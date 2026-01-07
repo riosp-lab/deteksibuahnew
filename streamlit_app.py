@@ -313,9 +313,18 @@ def main():
                 st.session_state.last_prediction_sig = None
                 st.session_state.prediction_result = None
 
-            image = Image.open(io.BytesIO(st.session_state.uploaded_image_bytes))
+            # Tampilkan preview gambar secara defensif agar kompatibel di berbagai versi Streamlit/Pillow
             st.markdown("<div class='section-header' style='margin-top:1rem;'>Preview</div>", unsafe_allow_html=True)
-            st.image(image, use_container_width=True)
+            try:
+                # Coba gunakan objek PIL terlebih dahulu
+                image = Image.open(io.BytesIO(st.session_state.uploaded_image_bytes))
+                st.image(image, use_container_width=True)
+            except TypeError:
+                # Jika ada TypeError (mis. perbedaan versi Streamlit), fallback ke bytes langsung
+                st.image(st.session_state.uploaded_image_bytes, use_container_width=True)
+            except Exception:
+                # Jika tetap gagal, minimal tampilkan info ke pengguna
+                st.info("Gambar berhasil diupload, namun preview tidak bisa ditampilkan di environment ini.")
 
             if st.button("Hapus Gambar", use_container_width=True):
                 st.session_state.uploaded_image_bytes = None
